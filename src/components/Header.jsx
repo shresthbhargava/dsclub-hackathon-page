@@ -1,76 +1,59 @@
-import { NavLink, Link } from 'react-router-dom'
-import { useState, useEffect } from 'react'
-import useCountdown from './useCountdown.js'
-import Magnetic from './Magnetic.jsx'
-
-const links = [
-  { to: '/', label: 'Home' },
-  { to: '/about', label: 'About' },
-  { to: '/schedule', label: 'Schedule' },
-  { to: '/prizes', label: 'Prizes' },
-  { to: '/sponsors', label: 'Sponsors' },
-]
-
-function pad(n) { return String(n).padStart(2, '0') }
+import { useState, useEffect } from 'react';
+import { motion, useScroll, useTransform } from 'framer-motion';
 
 export default function Header() {
-  const { days, hours, minutes, seconds } = useCountdown()
-  const [open, setOpen] = useState(false)
+  const { scrollY } = useScroll();
+  const [isScrolled, setIsScrolled] = useState(false);
 
-  useEffect(() => { setOpen(false) }, [])
+  // Compress header height on scroll
+  const headerHeight = useTransform(scrollY, [0, 60], [88, 64]);
+  // Optional: add a slight shadow or border when scrolled
+  const headerBorder = useTransform(scrollY, [0, 60], ['0px solid transparent', '2px solid var(--color-ink)']);
+  const headerBg = useTransform(scrollY, [0, 60], ['var(--color-bg)', 'var(--color-bg)']); // Can add opacity if needed
+
+  useEffect(() => {
+    const handleScroll = () => setIsScrolled(window.scrollY > 60);
+    window.addEventListener('scroll', handleScroll);
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
 
   return (
-    <header className="site-header">
-      <div className="container site-header__inner">
-        <Link to="/" className="brand" aria-label="HackBoard home">
-          <span className="brand__mark" aria-hidden="true">▦</span>
-          <span className="brand__name">Hack<em>Board</em></span>
-        </Link>
+    <motion.header
+      style={{
+        height: headerHeight,
+        borderBottom: headerBorder,
+        backgroundColor: headerBg
+      }}
+      className="site-header"
+    >
+      <div className="container header-inner">
+        <a href="#hero" className="logo">
+          <span className="logo-ds">DS</span>
+          <span className="logo-club">CLUB</span>
+        </a>
 
-        <nav className="site-nav" aria-label="Primary">
-          {links.map((l) => (
-            <NavLink
-              key={l.to}
-              to={l.to}
-              className={({ isActive }) => 'site-nav__link' + (isActive ? ' is-active' : '')}
-            >
-              {l.label}
-            </NavLink>
-          ))}
+        <nav className="main-nav">
+          <a href="#about">About</a>
+          <a href="#schedule">Schedule</a>
+          <a href="#prizes">Prizes</a>
+          <a href="#sponsors">Sponsors</a>
+          <a href="#faq">FAQ</a>
         </nav>
 
-        <div className="header-right">
-          <div className="mini-countdown mono" aria-label={`${days} days ${hours} hours ${minutes} minutes ${seconds} seconds until kickoff`}>
-            <span>{pad(days)}<em>d</em></span>
-            <span>{pad(hours)}<em>h</em></span>
-            <span>{pad(minutes)}<em>m</em></span>
-            <span>{pad(seconds)}<em>s</em></span>
-          </div>
-          <Magnetic as="div" className="header-cta-wrap">
-            <Link to="/register" className="btn btn-primary btn-sm">Register</Link>
-          </Magnetic>
-          <button
-            className="nav-toggle"
-            aria-expanded={open}
-            aria-controls="mobile-nav"
-            aria-label={open ? 'Close menu' : 'Open menu'}
-            onClick={() => setOpen((v) => !v)}
-          >
-            <span /><span /><span />
-          </button>
-        </div>
+        <motion.a
+          href="#register"
+          className="btn-pill primary header-btn"
+          whileHover={{
+            scaleX: 1.05,
+            scaleY: 0.95,
+            y: -2,
+            boxShadow: '4px 4px 0px 0px var(--color-ink)'
+          }}
+          transition={{ type: 'spring', stiffness: 400, damping: 10 }}
+        >
+          Join the Club
+        </motion.a>
       </div>
-
-      {open && (
-        <nav id="mobile-nav" className="mobile-nav" aria-label="Mobile">
-          {links.map((l) => (
-            <NavLink key={l.to} to={l.to} className="mobile-nav__link" onClick={() => setOpen(false)}>
-              {l.label}
-            </NavLink>
-          ))}
-          <Link to="/register" className="btn btn-primary" onClick={() => setOpen(false)}>Register</Link>
-        </nav>
-      )}
-    </header>
-  )
+    </motion.header>
+  );
 }

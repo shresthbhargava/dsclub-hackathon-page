@@ -4,11 +4,7 @@ import './App.css'
 import Header from './components/Header.jsx'
 import Footer from './components/Footer.jsx'
 import Home from './pages/Home.jsx'
-import About from './pages/About.jsx'
-import Schedule from './pages/Schedule.jsx'
-import Prizes from './pages/Prizes.jsx'
-import Sponsors from './pages/Sponsors.jsx'
-import Register from './pages/Register.jsx'
+import CustomCursor from './components/CustomCursor.jsx'
 
 function ScrollToTop() {
   const { pathname } = useLocation()
@@ -21,16 +17,12 @@ function ScrollToTop() {
 export default function App() {
   return (
     <>
+      <CustomCursor />
       <ScrollToTop />
       <Header />
       <main id="main">
         <Routes>
           <Route path="/" element={<Home />} />
-          <Route path="/about" element={<About />} />
-          <Route path="/schedule" element={<Schedule />} />
-          <Route path="/prizes" element={<Prizes />} />
-          <Route path="/sponsors" element={<Sponsors />} />
-          <Route path="/register" element={<Register />} />
         </Routes>
       </main>
       <Footer />
